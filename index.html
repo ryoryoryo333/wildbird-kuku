@@ -33,7 +33,7 @@ footer{text-align:center;color:#7b8a80;font-size:12px;margin-top:20px}
 </head>
 <body>
 <main>
-<header><div style="font-size:38px">🐦 🌿 🐦</div><h1>日本の野鳥であそぼう！</h1><p>九九チャレンジと野鳥4択クイズ</p></header><nav class="quiz-modebar"><button id="mathModeBtn" class="active" type="button">九九で野鳥を集める</button><button id="birdModeBtn" class="secondary" type="button">野鳥4択クイズ</button></nav>
+<header><div style="font-size:38px">🐦 🌿 🐦</div><h1>日本の野鳥であそぼう！</h1><p>九九チャレンジと野鳥4択クイズ</p></header><nav class="quiz-modebar"><button id="mathModeBtn" class="active" type="button" onclick="setMode('math')">九九で野鳥を集める</button><button id="birdModeBtn" class="secondary" type="button" onclick="setMode('bird')">野鳥4択クイズ</button></nav>
 <section class="panel">
  <div class="stats">
   <div class="stat"><strong id="correct">0</strong><span>正解数</span></div>
@@ -317,15 +317,22 @@ quizBirds.push(...[["シマエナガ","Long-tailed tit"],["クマゲラ","Black 
 function setMode(mode){
  const showBird=mode==="bird";
  document.querySelectorAll("main > section").forEach(panel=>{
-  if(panel.id==="birdQuizPanel"){panel.hidden=!showBird;panel.style.display=showBird?"block":"none";}
-  else{panel.hidden=showBird;panel.style.display=showBird?"none":"";}
+  const visible=showBird ? panel.id==="birdQuizPanel" : panel.id!=="birdQuizPanel";
+  panel.hidden=!visible;
+  panel.style.display=visible?"":"none";
  });
- $("mathModeBtn").classList.toggle("active",!showBird);$("birdModeBtn").classList.toggle("active",showBird);
- $("mathModeBtn").classList.toggle("secondary",showBird);$("birdModeBtn").classList.toggle("secondary",!showBird);
- if(showBird){if(!quizSet.length)startBirdQuiz();$("birdQuizPanel").scrollIntoView({behavior:"smooth",block:"start"});}
- else{window.scrollTo({top:0,behavior:"smooth"});}
+ $("mathModeBtn").classList.toggle("active",!showBird);
+ $("birdModeBtn").classList.toggle("active",showBird);
+ $("mathModeBtn").classList.toggle("secondary",showBird);
+ $("birdModeBtn").classList.toggle("secondary",!showBird);
+ if(showBird){
+  if(!quizSet.length) startBirdQuiz();
+  try{$("birdQuizPanel").scrollIntoView(true);}catch(e){}
+ }else{window.scrollTo(0,0);}
 }
-$("mathModeBtn").onclick=()=>setMode("math");$("birdModeBtn").onclick=()=>setMode("bird");
+window.setMode=setMode;
+$("mathModeBtn").addEventListener("click",()=>setMode("math"));
+$("birdModeBtn").addEventListener("click",()=>setMode("bird"));
 function shuffled(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function setQuizMode(mode){quizMode=mode;activeQuizBirds=mode==="world"?worldQuizBirds:quizBirds;quizBest=Number(localStorage.getItem("wildbird-photo-quiz-best-"+mode)||0);$("japanQuizBtn").classList.toggle("active",mode==="japan");$("japanQuizBtn").classList.toggle("secondary",mode!=="japan");$("worldQuizBtn").classList.toggle("active",mode==="world");$("worldQuizBtn").classList.toggle("secondary",mode!=="world");$("quizTitle").textContent=mode==="world"?"🌎 世界の鳥 4択クイズ":"📸 日本の野鳥 4択クイズ";$("quizSubtitle").textContent="全"+activeQuizBirds.length+"種類からランダム出題";startBirdQuiz();}\n$("japanQuizBtn").addEventListener("click",()=>setQuizMode("japan"));$("worldQuizBtn").addEventListener("click",()=>setQuizMode("world"));\nfunction startBirdQuiz(){quizSet=shuffled(activeQuizBirds).slice(0,10);quizIndex=0;quizCorrect=0;$("quizFinish").style.display="none";$("quizRestart").style.display="none";$("quizBirdPhoto").style.display="block";showBirdQuestion();}
 function showBirdQuestion(){quizAnswered=false;quizCurrent=quizSet[quizIndex];$("quizNumber").textContent=(quizIndex+1)+" / 10";$("quizScore").textContent=quizCorrect;$("quizBest").textContent=quizBest;$("quizRate").textContent=(quizIndex?Math.round(quizCorrect/quizIndex*100):0)+"%";$("quizBar").style.width=quizIndex*10+"%";$("quizProgressText").textContent="第"+(quizIndex+1)+"問：写真をよく見て選ぼう！";$("quizFeedback").textContent="";$("quizNext").style.display="none";$("quizBirdPhoto").src="";$("quizBirdPhoto").alt="野鳥の写真を読み込み中…";
